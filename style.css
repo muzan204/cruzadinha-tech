@@ -3,3 +3,10 @@
 body[data-theme="light"]{--bg:#eef2ff;--panel:rgba(255,255,255,.85);--panel2:#fff;--text:#111827;--muted:#64748b;--line:rgba(15,23,42,.12)}body[data-theme="light"] .crossword,body[data-theme="light"] .input-row input{background:#f8fafc}body[data-theme="light"] dialog{background:#fff;color:#111827}body[data-theme="light"] .modal-body p,body[data-theme="light"] dialog p{color:#475569}
 @media(max-width:1000px){.hero{grid-template-columns:1fr}.dashboard{grid-template-columns:repeat(3,1fr)}.game-layout{grid-template-columns:1fr}.side-panel{display:grid;grid-template-columns:1fr 1fr}.stats-card{grid-column:1/-1}.features{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:620px){.app-shell{width:min(100% - 18px,1220px)}.hero{padding:35px 0 25px}.hero h1{font-size:48px}.hero p{font-size:14px}.dashboard{grid-template-columns:repeat(2,1fr)}.stat-card:last-child{grid-column:1/-1}.game-panel{padding:15px}.crossword{padding:12px;gap:6px}.cell{width:23px;height:23px;font-size:10px}.word-row{gap:3px}.input-row{flex-direction:column}.input-row .primary-btn{width:100%}.answer-tools{flex-wrap:wrap}.feedback{width:100%;margin-left:0}.side-panel,.features{grid-template-columns:1fr}.stats-card{grid-column:auto}.level-bottom{font-size:9px}.clue-content h3{font-size:14px}.features{display:grid}}
+
+
+/* Integração online */
+#auth-screen[hidden] { display: none !important; }
+#auth-screen { position: fixed; inset: 0; z-index: 9999; }
+.online-status { color: #00e5ff; }
+@media (max-width: 650px) { .profile-panel { margin: 16px; } .ranking-section { margin: 16px; } }

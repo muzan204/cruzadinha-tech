@@ -1,3 +1,8 @@
+import { supabase } from "./supabase/supabase.js";
+import { setupGoogleAuthButton, getCurrentPlayer } from "./supabase/google-auth-ui.js";
+import { loadRanking } from "./supabase/ranking-ui.js";
+import { saveGameResult } from "./supabase/game-sync.js";
+
 'use strict';
 const QUESTIONS=[
  {a:'cpu',q:'Qual componente é conhecido como o “cérebro” do computador?',c:'Hardware',d:'FÁCIL'},
@@ -36,7 +41,57 @@ function startGame(daily=false){game={...game,index:0,points:0,lives:3,combo:0,b
 function answer(){if(game.finished)return;const input=norm($('#answer').value);if(!input){toast('Digite uma resposta.');return}const q=QUESTIONS[game.index];game.answered++;state.totalAnswers++;if(input===norm(q.a)){game.correct++;state.totalCorrect++;game.combo++;game.bestCombo=Math.max(game.bestCombo,game.combo);const mult=MODES[game.mode].mult;const earned=Math.round((50+game.combo*10)*mult)+(game.usedHint?0:10);game.points+=earned;reveal(game.index,q.a);$('#feedback').textContent=`✅ Correto! +${earned} pontos`;$('#feedback').className='feedback ok';addXP(Math.round(earned*.45));if(game.combo>=5)unlock('five');if(game.combo>=10)unlock('ten');beep(760,.1);game.index++;game.usedHint=false;if(game.index>=QUESTIONS.length){endGame(true);return}renderGame();}else{game.lives--;game.combo=0;$('#feedback').textContent='❌ Não foi dessa vez. Tente novamente.';$('#feedback').className='feedback bad';$('#answer').classList.remove('shake');void $('#answer').offsetWidth;$('#answer').classList.add('shake');beep(180,.1);if(game.lives<=0){endGame(false)}}}
 function hint(){if(game.finished)return;const q=QUESTIONS[game.index],cells=[...document.querySelectorAll(`.word-row[data-i="${game.index}"] .cell`)];const hidden=cells.findIndex(c=>c.textContent==='•');if(hidden<0)return;if(game.mode!=='study'&&game.points<15){toast('Você precisa de 15 pontos para usar a dica.');return}if(game.mode!=='study')game.points-=15;cells[hidden].textContent=q.a[hidden].toUpperCase();cells[hidden].classList.add('hint');game.usedHint=true;$('#points').textContent=game.points;toast(`💡 Letra revelada: ${q.a[hidden].toUpperCase()}`);beep(620,.06)}
 function skip(){if(game.finished)return;game.lives--;game.combo=0;toast('⏭️ Palavra pulada.');if(game.lives<=0)endGame(false);else{game.index++;if(game.index>=QUESTIONS.length)endGame(true);else renderGame()}}
-function endGame(win){clearInterval(game.timer);game.finished=true;state.games++;state.best=Math.max(state.best,game.points);state.bestCombo=Math.max(state.bestCombo,game.bestCombo);if(win&&game.correct===QUESTIONS.length)unlock('perfect');if(game.mode==='speed'&&win)unlock('speed');if(game.mode==='study')unlock('study');if(game.points>=500)unlock('score');if(game.daily)unlock('daily');const xp=Math.round(game.points*.25)+(win?40:10);addXP(xp);save();$('#resultIcon').textContent=win?'🏆':'💀';$('#resultTitle').textContent=win?'Missão concluída!':'Fim de jogo';$('#resultDescription').textContent=win?'Você completou o desafio e ganhou XP.':'Suas vidas acabaram. Treine e tente novamente!';$('#resultPoints').textContent=game.points;$('#resultXp').textContent=xp;$('#resultAccuracy').textContent=Math.round((game.correct/Math.max(1,game.answered))*100)+'%';$('#resultModal').showModal()}
+function endGame(win){clearInterval(game.timer);game.finished=true;state.games++;state.best=Math.max(state.best,game.points);state.bestCombo=Math.max(state.bestCombo,game.bestCombo);if(win&&game.correct===QUESTIONS.length)unlock('perfect');if(game.mode==='speed'&&win)unlock('speed');if(game.mode==='study')unlock('study');if(game.points>=500)unlock('score');if(game.daily)unlock('daily');const xp=Math.round(game.points*.25)+(win?40:10);addXP(xp);save();saveGameResult({mode:game.mode,score:game.points,xpEarned:xp,correctAnswers:game.correct,totalAnswers:game.answered,bestCombo:game.bestCombo,won:win,daily:game.daily}).then(()=>{const list=document.querySelector("#ranking-list");if(list){getCurrentPlayer().then(p=>p&&loadRanking(list,p.user.id)).catch(()=>{});}}).catch(error=>console.warn("Resultado online não salvo:",error));$('#resultIcon').textContent=win?'🏆':'💀';$('#resultTitle').textContent=win?'Missão concluída!':'Fim de jogo';$('#resultDescription').textContent=win?'Você completou o desafio e ganhou XP.':'Suas vidas acabaram. Treine e tente novamente!';$('#resultPoints').textContent=game.points;$('#resultXp').textContent=xp;$('#resultAccuracy').textContent=Math.round((game.correct/Math.max(1,game.answered))*100)+'%';$('#resultModal').showModal()}
 function reset(){if(!confirm('Apagar todo o progresso salvo?'))return;localStorage.removeItem(KEY);location.reload()}
 function init(){renderProfile();buildBoard();renderGame();document.body.dataset.theme=state.theme;$('#themeBtn').textContent=state.theme==='light'?'☀️':'🌙';$('#soundBtn').textContent=state.sound?'🔊':'🔇';$('#startBtn').onclick=()=>startGame(false);$('#dailyBtn').onclick=()=>startGame(true);$('#submitBtn').onclick=answer;$('#answer').addEventListener('keydown',e=>{if(e.key==='Enter')answer()});$('#hintBtn').onclick=hint;$('#skipBtn').onclick=skip;$('#helpBtn').onclick=()=>$('#helpModal').showModal();$('#playAgainBtn').onclick=()=>{$('#resultModal').close();startGame(false)};$('#resetBtn').onclick=reset;$('#soundBtn').onclick=()=>{state.sound=!state.sound;$('#soundBtn').textContent=state.sound?'🔊':'🔇';save()};$('#themeBtn').onclick=()=>{state.theme=state.theme==='dark'?'light':'dark';document.body.dataset.theme=state.theme;$('#themeBtn').textContent=state.theme==='light'?'☀️':'🌙';save()};$$('.mode').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));$('#modeBtn').onclick=()=>document.querySelector('.mode-list').classList.toggle('open');$$('[data-close]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.close).close());document.addEventListener('keydown',e=>{if(e.key==='h'||e.key==='H')hint();if(e.key==='Escape')$$('dialog[open]').forEach(d=>d.close())});const p=$('#particles');for(let i=0;i<24;i++){const s=document.createElement('i');s.style.setProperty('--x',Math.random()*100+'%');s.style.setProperty('--d',(5+Math.random()*8)+'s');s.style.setProperty('--delay',(-Math.random()*8)+'s');p.appendChild(s)}if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});}
+
+async function bootOnline() {
+  const authScreen = document.querySelector("#auth-screen");
+  const appShell = document.querySelector(".app-shell");
+  const googleButton = document.querySelector("#google-login");
+  const rankingList = document.querySelector("#ranking-list");
+
+  appShell.style.display = "none";
+  setupGoogleAuthButton(googleButton);
+
+  const renderOnline = async () => {
+    try {
+      const player = await getCurrentPlayer();
+      if (!player) {
+        authScreen.hidden = false;
+        appShell.style.display = "none";
+        return;
+      }
+
+      authScreen.hidden = true;
+      appShell.style.display = "block";
+
+      document.querySelector("#profile-name").textContent = player.profile.display_name || player.profile.username;
+      document.querySelector("#profile-username").textContent = "@" + player.profile.username;
+      document.querySelector("#profile-level").textContent = "Nível " + player.profile.level;
+      document.querySelector("#profile-xp").textContent = player.profile.xp.toLocaleString("pt-BR") + " XP";
+
+      const avatar = document.querySelector("#profile-avatar");
+      avatar.src = player.profile.avatar_url || "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="100%" height="100%" rx="32" fill="#161c31"/><text x="50%" y="55%" text-anchor="middle" fill="#00e5ff" font-size="28">⚡</text></svg>`);
+
+      await loadRanking(rankingList, player.user.id);
+    } catch (error) {
+      console.error("Erro ao carregar modo online:", error);
+      toast("⚠️ Não foi possível carregar o perfil online.");
+    }
+  };
+
+  document.querySelector("#logoutBtn")?.addEventListener("click", async () => {
+    await supabase.auth.signOut();
+    location.reload();
+  });
+
+  supabase.auth.onAuthStateChange(() => {
+    setTimeout(renderOnline, 0);
+  });
+
+  await renderOnline();
+}
+
 init();
+bootOnline();

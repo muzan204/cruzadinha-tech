@@ -1,0 +1,221 @@
+/* Tela de autenticação + perfil + ranking — Cruzadinha Tech */
+
+.auth-screen {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(0, 229, 255, .12), transparent 32%),
+    radial-gradient(circle at 80% 80%, rgba(162, 89, 255, .12), transparent 32%),
+    #070912;
+}
+
+.auth-card {
+  width: min(440px, 100%);
+  padding: 32px;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 24px;
+  background: rgba(14,18,32,.82);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 24px 80px rgba(0,0,0,.45);
+  text-align: center;
+}
+
+.auth-logo {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 18px;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  font-size: 34px;
+  background: linear-gradient(135deg, #00e5ff, #7c4dff);
+  box-shadow: 0 0 35px rgba(0,229,255,.25);
+}
+
+.auth-card h1 {
+  margin: 0;
+  font-size: clamp(26px, 6vw, 36px);
+}
+
+.auth-card p {
+  color: #9da6bd;
+  margin: 10px 0 24px;
+}
+
+.google-login {
+  width: 100%;
+  min-height: 52px;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 14px;
+  background: #fff;
+  color: #171717;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  transition: transform .2s, box-shadow .2s;
+}
+
+.google-login:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 35px rgba(0,0,0,.3);
+}
+
+.google-login.loading {
+  opacity: .65;
+  pointer-events: none;
+}
+
+.google-icon {
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.profile-panel {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 18px;
+  align-items: center;
+  padding: 20px;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 20px;
+  background: rgba(15,19,34,.76);
+}
+
+.profile-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #00e5ff;
+  box-shadow: 0 0 24px rgba(0,229,255,.2);
+}
+
+.profile-name {
+  margin: 0;
+  font-size: 20px;
+}
+
+.profile-meta {
+  color: #8993ad;
+  font-size: 13px;
+}
+
+.profile-xp {
+  min-width: 120px;
+  text-align: right;
+}
+
+.profile-xp strong {
+  display: block;
+  font-size: 22px;
+}
+
+.profile-xp span {
+  color: #00e5ff;
+  font-size: 12px;
+}
+
+.ranking-section {
+  margin-top: 24px;
+  padding: 22px;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 22px;
+  background: rgba(10,14,27,.72);
+}
+
+.ranking-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.ranking-list {
+  display: grid;
+  gap: 10px;
+}
+
+.ranking-row {
+  display: grid;
+  grid-template-columns: 42px 42px minmax(0,1fr) 90px 80px;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(255,255,255,.035);
+}
+
+.ranking-row.is-me {
+  outline: 1px solid rgba(0,229,255,.45);
+  background: rgba(0,229,255,.06);
+}
+
+.ranking-position {
+  font-weight: 900;
+  color: #7e8aa8;
+  text-align: center;
+}
+
+.ranking-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg,#00e5ff,#7c4dff);
+  color: #fff;
+  font-weight: 900;
+}
+
+.ranking-player {
+  min-width: 0;
+}
+
+.ranking-player strong,
+.ranking-player span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ranking-player span {
+  margin-top: 3px;
+  color: #78829b;
+  font-size: 12px;
+}
+
+.ranking-stats {
+  text-align: right;
+}
+
+.ranking-stats b,
+.ranking-stats span {
+  display: block;
+}
+
+.ranking-stats span {
+  color: #78829b;
+  font-size: 11px;
+}
+
+.ranking-level {
+  color: #00e5ff;
+  font-size: 12px;
+  text-align: right;
+}
+
+@media (max-width: 650px) {
+  .auth-card { padding: 24px 18px; }
+  .profile-panel { grid-template-columns: auto 1fr; }
+  .profile-xp { grid-column: 2; text-align: left; }
+  .ranking-row { grid-template-columns: 30px 38px minmax(0,1fr) 72px; }
+  .ranking-level { display: none; }
+}
